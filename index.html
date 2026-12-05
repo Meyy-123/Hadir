@@ -287,7 +287,7 @@ table.mx thead th.tot { color: var(--fg); font-weight: 600; }
       <button class="btn" id="mNow" type="button">Bulan ini</button>
     </div>
     <div class="mx-wrap" id="monTable"></div>
-    <p class="hint">Setiap angka ialah hadir per jumlah waktu bertugas. Dikira dari awal bulan atau minggu hingga hari ini, jadi rekod yang tertinggal boleh diisi kemudian. Minggu bermula pada hari Ahad dan berakhir pada hari Sabtu. Sesi Jumaat dipaparkan tetapi tidak dikira dalam Hadir / Jumlah dan Peratus. Imam atau bilal yang diganti dikira tidak hadir, dan orang yang menggantikannya dikira hadir.</p>
+    <p class="hint">Setiap angka ialah hadir per jumlah waktu bertugas. Dikira dari awal bulan atau minggu hingga hari ini, jadi rekod yang tertinggal boleh diisi kemudian. Minggu bermula pada hari Ahad dan berakhir pada hari Sabtu. Sesi Jumaat dipaparkan tetapi tidak dikira dalam Hadir / Jumlah dan Peratus. Imam atau bilal yang diganti dikira tidak hadir. Orang yang menggantikannya mendapat tambahan hadir tanpa menambah jumlah, jadi peratusnya boleh melebihi 100%.</p>
     <div class="actions">
       <button class="btn" id="mkMonSummary" type="button">Kiraan sebagai teks</button>
       <button class="btn" id="mkMonCsv" type="button">Kiraan CSV</button>
@@ -566,7 +566,7 @@ table.mx thead th.tot { color: var(--fg); font-weight: 600; }
   }
   function dmy(s) { var d = parse(s); return d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
   function pct(h, t) { return t ? Math.round(h / t * 100) + '%' : '\u2013'; }
-  /* Jumlah = waktu yang dijadualkan sejak awal bulan atau minggu hingga hari ini, atau yang dihadiri walaupun tiada dalam jadual. */
+  /* Jumlah = waktu yang dijadualkan sejak awal bulan atau minggu hingga hari ini. Hadir di luar jadual (ganti) menambah hadir sahaja, jadi peratus boleh melebihi 100%. */
   function periodStats(kind, anchor) {
     var r = periodRange(kind, anchor), out = {}, days = 0;
     state.people.forEach(function (p) {
@@ -587,7 +587,7 @@ table.mx thead th.tot { color: var(--fg); font-weight: 600; }
           var h = hadirOn(ds, s.id, p.id), c = out[p.id].ses[s.id];
           var cnt = s.hari == null; /* sesi khas Jumaat dipaparkan tetapi tidak dikira dalam jumlah */
           if (h) { c.h++; if (cnt) out[p.id].hadir++; }
-          if (h || isAss(p, s.id)) { c.t++; if (cnt) out[p.id].total++; }
+          if (isAss(p, s.id)) { c.t++; if (cnt) out[p.id].total++; } /* hadir di luar jadual (ganti) menambah hadir sahaja */
         });
       });
       d.setDate(d.getDate() + 1);
@@ -612,7 +612,7 @@ table.mx thead th.tot { color: var(--fg); font-weight: 600; }
       return '<tr><th scope="row">' + esc(p.name) + (p.group ? '<small>' + esc(p.group) + '</small>' : '') + '</th>' +
         state.sessions.map(function (s) {
           var c = o.ses[s.id];
-          return c.t ? '<td>' + c.h + '/' + c.t + '</td>' : '<td class="z">&middot;</td>';
+          return (c.t || c.h) ? '<td>' + (c.t ? c.h + '/' + c.t : '+' + c.h) + '</td>' : '<td class="z">&middot;</td>';
         }).join('') +
         '<td class="tot">' + o.hadir + '/' + o.total + '</td><td class="tot">' + pct(o.hadir, o.total) + '</td></tr>';
     }).join('');
